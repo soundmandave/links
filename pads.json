@@ -17,7 +17,7 @@
       "type": "content",
       "title": "Services",
       "content": "Production<br>Recording<br>Mixing<br>Mastering<br>Keyboards/Piano<br>DJ<br>Sound Tech & Audio Visual",
-      "bankName": "Bank 1 - Services"
+      "bankName": "Bank 4 - Services"
     },
     {
       "label": "Contact",
@@ -30,7 +30,7 @@
       "type": "content",
       "title": "Releases",
       "content": "This is my LinkTree - Select a Bank of Pads Below to see Links for my various Musical projects. Select a Pad to visit the associated Page.<br><br>Releases as David Berry will probably fall under the acoustic, soundscape, composition, piano, ambient & jazz aspects of the musical spectrum.<br><br>Releases as Soundman Dave feature more Uptempo and Bass infused elements.<br><br>Straywave is my general Producer name & currently an outlet for collaborations with other artists.",
-      "bankName": "Bank 3 - David Berry"
+      "bankName": "Bank 1 - Feed"
     }
   ],
 
@@ -42,8 +42,71 @@
   ],
 
   "categories": [
-    {
-      "name": "Bank 1 - Services",
+  
+   {
+      "name": "Bank 1 - Feed",
+      "bankLabel": "LinkTree",
+      "bankContent": "Releases as Soundman Dave feature more Uptempo and Bass infused elements.",
+      "theme": {
+        "backgroundImage": "leavesonastream1080full.png",
+        "primary": "#00ff66",
+        "accent": "#ff00aa",
+        "displayBg": "#111111"
+      },
+      "pads": [
+        {
+          "padLabel": "Are You Here.. Or Someplace Else Streaming",
+          "PadContent": "Listen to Are You Here... Or Someplace Else on Streaming Services",
+          "link": "https://release.landr.com/areyouhereorsomeplaceelse",
+          "thumbnail": "areyouhereorsomeplaceelse.png",
+          "color": "#00ff66",
+          "sound": "Bringing Me Dolphins Misc Jungle"
+        },
+        {
+          "padLabel": "Are You Here.. Or Someplace Else Youtube",
+          "PadContent": "Listen to Are You Here... Or Someplace Else on Youtube",
+          "link": "https://youtu.be/oY8vuni97bs?is=Yu6zy0GniMDPmvTT",
+          "thumbnail": "areyouhereorsomeplaceelse.png",
+          "color": "#00ff66",
+          "sound": "Bringing Me Dolphins Misc Jungle"
+        },
+        {
+          "padLabel": "Chantress EP Streaming",
+          "PadContent": "Chantress EP Streaming",
+          "link": "https://artists.landr.com/chantress",
+          "thumbnail": "chantress.png",
+          "color": "#00ff66",
+          "sound": "Bringing Me Dolphins Misc Jungle"
+        },
+        {
+          "padLabel": "Chantress EP Youtube",
+          "PadContent": "Chantress EP Youtube",
+          "link": "https://youtu.be/TlhEEZYlNp8?si=m29WSDMMl0j1pTiF",
+          "thumbnail": "chantress.png",
+          "color": "#00ff66",
+          "sound": "Bringing Me Dolphins Misc Jungle"
+        },
+         {
+          "padLabel": "Soundman Dave Streaming",
+          "PadContent": "Find Soundman Dave on Streaming Services",
+          "link": "https://artists.landr.com/soundmandave",
+          "thumbnail": "streaming.png",
+          "color": "#00ff66",
+          "sound": "Bringing Me Dolphins Misc Jungle"
+        },
+         {
+          "padLabel": "David Berry Streaming",
+          "PadContent": "Find David Berry on Streaming Services",
+          "link": "https://artists.landr.com/davidberry",
+          "thumbnail": "streaming.png",
+          "color": "#00ff66",
+          "sound": "Bringing Me Dolphins Misc Jungle"
+        }
+      ]
+    },
+   
+     {
+      "name": "Bank 2 - Services",
       "bankLabel": "Services",
       "bankContent": "Production, Mixing, Mastering, Recording & more.",
       "theme": {
@@ -119,9 +182,9 @@
         }
       ]
     },
-
+    
     {
-      "name": "Bank 2 - Soundman Dave",
+      "name": "Bank 3 - Soundman Dave Links",
       "bankLabel": "Soundman Dave",
       "bankContent": "Releases as Soundman Dave feature more Uptempo and Bass infused elements.",
       "theme": {
@@ -167,7 +230,7 @@
     },
 
     {
-      "name": "Bank 3 - David Berry",
+      "name": "Bank 4 - David Berry Links",
       "bankLabel": "David Berry",
       "bankContent": "Releases as David Berry will probably fall under the acoustic, soundscape, composition, piano, ambient & jazz aspects of the musical spectrum.",
       "theme": {
