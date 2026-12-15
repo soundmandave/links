@@ -101,7 +101,7 @@
           "thumbnail": "leavesonastream1080full.png",
           "color": "#00ff66",
           "sound": "Bringing Me Dolphins Misc Jungle"
-        }
+        },
          {
           "padLabel": "Youtube Channel",
           "PadContent": "Check out my Youtube Channel",
@@ -109,7 +109,7 @@
           "thumbnail": "youtubethumbnail.png",
           "color": "#00ff66",
           "sound": "Bringing Me Dolphins Misc Jungle"
-        },
+        }
       ]
     },
    
