@@ -29,7 +29,7 @@
       "label": "Releases",
       "type": "content",
       "title": "Releases",
-      "content": "This is my LinkTree - Select a Bank of Pads Below to see Links for my various Musical projects. Select a Pad then hit Go to visit the associated Page.<br><br>Releases as David Berry will probably fall under the acoustic, soundscape, composition, piano, ambient & jazz aspects of the musical spectrum.<br><br>Releases as Soundman Dave feature more Uptempo and Bass infused elements.<br><br>Straywave is my general Producer name & currently an outlet for collaborations with other artists.",
+      "content": "This is my LinkTree - Select a Bank of Pads Below to see Links for my various Musical projects. Select a Pad to visit the associated Page.<br><br>Releases as David Berry will probably fall under the acoustic, soundscape, composition, piano, ambient & jazz aspects of the musical spectrum.<br><br>Releases as Soundman Dave feature more Uptempo and Bass infused elements.<br><br>Straywave is my general Producer name & currently an outlet for collaborations with other artists.",
       "bankName": "Bank 3 - David Berry"
     }
   ],
@@ -234,10 +234,10 @@
           "sound": "Bringing Me Dolphins Misc Jungle"
         },
         {
-          "padLabel": "Cowry Bay 2 on Streaming Services",
-          "PadContent": "Listen to Cowry Bay 2 on Streaming Services",
-          "link": "https://artists.landr.com/055905848257",
-          "thumbnail": "cowrybay.png",
+          "padLabel": "Are You Here.. Or Someplace Else",
+          "PadContent": "Listen to Are You Here... Or Someplace Else on Streaming Services",
+          "link": "https://release.landr.com/areyouhereorsomeplaceelse",
+          "thumbnail": "areyouhereorsomeplaceelse.png",
           "color": "#00ff66",
           "sound": "Bringing Me Dolphins Misc Jungle"
         }
