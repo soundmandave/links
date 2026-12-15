@@ -1,11 +1,10 @@
-let selectedLink = null;
-let selectedPadElement = null;
-let currentData = null;
+/* =============================
+   STUDIO TERMINAL ENGINE
+   All content comes from pads.json
+============================= */
 
-const goButton = document.getElementById("goButton");
-const cancelButton = document.getElementById("cancelButton");
-const statusLed = document.getElementById("statusLed");
-const goInstruction = document.getElementById("goInstruction");
+let selectedPadElement = null;
+
 const padGrid = document.getElementById("padGrid");
 const tabBar = document.getElementById("tabBar");
 const utilityStrip = document.getElementById("utilityStrip");
@@ -13,55 +12,82 @@ const display = document.getElementById("mpcDisplay");
 const terminalTitle = document.getElementById("terminalTitle");
 const displayMenuContainer = document.getElementById("displayMenu");
 
-const goDisplayButtons = document.querySelectorAll(".go-display");
-const cancelDisplayButtons = document.querySelectorAll(".cancel-display");
+/* ---------- helpers ---------- */
 
-function setGoEnabled(enabled) {
-  goButton.disabled = !enabled;
-  statusLed.classList.toggle("active", enabled);
-
-  if (enabled) {
-    goInstruction.textContent = "Ready. Press GO to launch.";
-  } else {
-    goInstruction.textContent = "Press a Pad then hit GO to launch";
-  }
-
-  goDisplayButtons.forEach(btn => {
-    btn.disabled = !enabled;
-  });
+// Adds https:// if missing; returns null for empty links
+function normaliseUrl(url) {
+  if (!url || !url.trim()) return null;
+  url = url.trim();
+  if (/^(https?:|mailto:|tel:)/i.test(url)) return url;
+  return "https://" + url;
 }
 
-/* =============================
-LOAD JSON
-============================= */
+// Opens in a new tab straight away (mailto/tel use the default app)
+function openLink(url) {
+  if (/^(mailto:|tel:)/i.test(url)) {
+    window.location.href = url;
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}
+
+function playSound(file) {
+  if (!file) return;
+  if (!/\.[a-z0-9]{2,4}$/i.test(file)) file += ".wav"; // default extension
+  new Audio(encodeURI("sounds/" + file)).play().catch(() => {});
+}
+
+function showInDisplay(html) {
+  display.innerHTML = html;
+}
+
+/* ---------- load JSON ---------- */
+
 fetch("pads.json")
-  .then(res => res.json())
+  .then(res => {
+    if (!res.ok) throw new Error("pads.json not found");
+    return res.json();
+  })
   .then(data => {
-    currentData = data;
+    // ignore blank/unnamed banks
+    data.categories = (data.categories || []).filter(c => c.name);
 
     terminalTitle.textContent = data.headerTitle || "STUDIO TERMINAL";
-    display.innerHTML = `
-      <h1>${data.landingTitle || data.artistName}</h1>
+
+    showInDisplay(`
+      <h1>${data.landingTitle || data.artistName || ""}</h1>
       <p>${data.landingContent || data.tagline || ""}</p>
-    `;
+    `);
 
     buildDisplayMenu(data);
     buildUtilityButtons(data);
     buildTabs(data);
 
-    if (data.categories && data.categories.length > 0) {
-      buildPads(data.categories[0].pads, data.artistName);
+    if (data.categories.length > 0) {
+      buildPads(data.categories[0].pads || [], data.artistName);
       applyTheme(data.categories[0]);
     }
   })
   .catch(err => {
-    display.innerHTML = "<h1>JSON Error</h1>";
+    showInDisplay("<h1>Could not load pads.json</h1>");
     console.error(err);
   });
 
-/* =============================
-DISPLAY MENU
-============================= */
+/* ---------- top display menu ---------- */
+
+function showBank(bank, data, showBankText) {
+  buildPads(bank.pads || [], data.artistName);
+  applyTheme(bank);
+  setActiveTab(bank.name);
+
+  if (showBankText) {
+    showInDisplay(`
+      <h1>${bank.bankLabel || bank.name}</h1>
+      <p class="pad-content">${bank.bankContent || ""}</p>
+    `);
+  }
+}
+
 function buildDisplayMenu(data) {
   displayMenuContainer.innerHTML = "";
   if (!data.displayMenu) return;
@@ -69,33 +95,18 @@ function buildDisplayMenu(data) {
   data.displayMenu.forEach(menuItem => {
     const span = document.createElement("span");
     span.textContent = menuItem.label;
-    span.style.cursor = "pointer";
 
     span.addEventListener("click", () => {
       if (menuItem.type === "content") {
-        display.innerHTML = `
-          <h1>${menuItem.title}</h1>
-          ${menuItem.content || ""}
-        `;
+        showInDisplay(`
+          <h1>${menuItem.title || menuItem.label}</h1>
+          <p class="pad-content">${menuItem.content || ""}</p>
+        `);
       }
 
       if (menuItem.bankName) {
-        const bank = data.categories.find(cat => cat.name === menuItem.bankName);
-        if (bank) {
-          buildPads(bank.pads, data.artistName);
-          applyTheme(bank);
-          setActiveTab(bank.name);
-
-          if (menuItem.type !== "content") {
-            const bankHeader = bank.bankLabel || bank.name;
-            const bankContent = bank.bankContent || "";
-
-            display.innerHTML = `
-              <h1>${bankHeader}</h1>
-              <p class="pad-content">${bankContent}</p>
-            `;
-          }
-        }
+        const bank = data.categories.find(c => c.name === menuItem.bankName);
+        if (bank) showBank(bank, data, menuItem.type !== "content");
       }
     });
 
@@ -103,69 +114,58 @@ function buildDisplayMenu(data) {
   });
 }
 
-/* =============================
-UTILITY BUTTONS
-============================= */
+/* ---------- utility buttons ---------- */
+
 function buildUtilityButtons(data) {
+  utilityStrip.innerHTML = "";
   if (!data.utilityButtons) return;
 
   data.utilityButtons.forEach(btn => {
+    const url = normaliseUrl(btn.url);
+    if (!url) return;
     const a = document.createElement("a");
     a.classList.add("utility-btn");
     a.textContent = btn.label;
-    a.href = btn.url;
-    a.target = "_blank";
+    a.href = url;
+    if (!/^(mailto:|tel:)/i.test(url)) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
     utilityStrip.appendChild(a);
   });
 }
 
-/* =============================
-TABS
-============================= */
+/* ---------- bank tabs ---------- */
+
 function buildTabs(data) {
   tabBar.innerHTML = "";
 
   data.categories.forEach((category, index) => {
     const tab = document.createElement("button");
     tab.classList.add("tab-button");
-    tab.textContent = category.name;
-
+    tab.dataset.bank = category.name;
+    tab.textContent = category.tabLabel || category.name; // optional short name
     if (index === 0) tab.classList.add("active");
 
-    tab.addEventListener("click", () => {
-      setActiveTab(category.name);
-      buildPads(category.pads, data.artistName);
-      applyTheme(category);
-
-      const bankHeader = category.bankLabel || category.name;
-      const bankContent = category.bankContent || "";
-
-      display.innerHTML = `
-        <h1>${bankHeader}</h1>
-        <p class="pad-content">${bankContent}</p>
-      `;
-    });
-
+    tab.addEventListener("click", () => showBank(category, data, true));
     tabBar.appendChild(tab);
   });
 }
 
 function setActiveTab(name) {
   document.querySelectorAll(".tab-button").forEach(t => {
-    t.classList.toggle("active", t.textContent === name);
+    t.classList.toggle("active", t.dataset.bank === name);
   });
 }
 
-/* =============================
-BUILD PADS
-============================= */
+/* ---------- pads ---------- */
+
 function buildPads(pads, artistName) {
   padGrid.innerHTML = "";
-  resetSelection();
+  selectedPadElement = null;
 
   const count = pads.length;
   let displayCount;
-
   if (count <= 8) displayCount = 8;
   else if (count <= 12) displayCount = 12;
   else displayCount = 16;
@@ -174,16 +174,21 @@ function buildPads(pads, artistName) {
   while (padded.length < displayCount) padded.push({});
 
   padded.forEach((pad, index) => {
+    const link = normaliseUrl(pad.link);
+    const isEmpty = !pad.padLabel && !pad.thumbnail && !link;
+
     const padElement = document.createElement("div");
     padElement.classList.add("pad");
+    if (isEmpty) padElement.classList.add("empty");
+    if (link) padElement.classList.add("has-link");
+    padElement.tabIndex = 0;
+    padElement.setAttribute("role", "button");
 
     if (pad.thumbnail) {
       const img = document.createElement("img");
       img.src = "images/" + pad.thumbnail;
-      img.style.position = "absolute";
-      img.style.width = "100%";
-      img.style.height = "100%";
-      img.style.objectFit = "cover";
+      img.alt = "";
+      img.classList.add("pad-img");
       padElement.appendChild(img);
     }
 
@@ -192,79 +197,52 @@ function buildPads(pads, artistName) {
     label.textContent = pad.padLabel || `PAD ${index + 1}`;
     padElement.appendChild(label);
 
-    padElement.addEventListener("click", () => {
+    const activate = () => {
+      if (isEmpty) return;
+
       if (selectedPadElement) selectedPadElement.classList.remove("selected");
-
       selectedPadElement = padElement;
-      selectedPadElement.classList.add("selected");
+      padElement.classList.add("selected");
 
-      selectedLink = pad.link || null;
-      setGoEnabled(!!selectedLink);
+      playSound(pad.sound);
 
-      if (pad.sound) new Audio("sounds/" + pad.sound).play();
+      // Open the link first (must happen inside the tap)
+      if (link) openLink(link);
 
-      const padContent = pad.PadContent || "";
-
-      display.innerHTML = `
-        <h1>${artistName}</h1>
+      showInDisplay(`
+        <h1>${artistName || ""}</h1>
         <p>${pad.padLabel || ""}</p>
-        <p class="pad-content">${padContent}</p>
-      `;
+        <p class="pad-content">${pad.PadContent || pad.displayTitle || ""}</p>
+      `);
+
+      // No link = info pad: make sure the display is visible on phones
+      if (!link) {
+        display.closest(".mpc-display")
+          .scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+
+    padElement.addEventListener("click", activate);
+    padElement.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
+      }
     });
 
     padGrid.appendChild(padElement);
   });
-
-  const rows = displayCount / 4;
-  padGrid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
 }
 
-/* =============================
-GO / CANCEL
-============================= */
-goButton.addEventListener("click", () => {
-  if (!selectedLink) return;
-  window.open(selectedLink, "_blank");
-  resetSelection();
-});
+/* ---------- theme ---------- */
 
-cancelButton.addEventListener("click", () => resetSelection());
-
-goDisplayButtons.forEach(btn => {
-  btn.addEventListener("click", () => {
-    if (btn.disabled) return;
-    goButton.click();
-  });
-});
-
-cancelDisplayButtons.forEach(btn => {
-  btn.addEventListener("click", () => {
-    cancelButton.click();
-  });
-});
-
-function resetSelection() {
-  if (selectedPadElement) selectedPadElement.classList.remove("selected");
-  selectedPadElement = null;
-  selectedLink = null;
-  setGoEnabled(false);
-}
-
-/* =============================
-THEME
-============================= */
 function applyTheme(bank) {
   if (!bank.theme) return;
-
   const root = document.documentElement;
 
   if (bank.theme.primary) root.style.setProperty("--primary-color", bank.theme.primary);
   if (bank.theme.displayBg) root.style.setProperty("--display-bg", bank.theme.displayBg);
-
   if (bank.theme.backgroundImage) {
-    root.style.setProperty(
-      "--theme-image",
-      `url(images/${bank.theme.backgroundImage})`
-    );
+    root.style.setProperty("--theme-image", `url(images/${bank.theme.backgroundImage})`);
   }
 }
