@@ -102,6 +102,14 @@
           "color": "#00ff66",
           "sound": "Bringing Me Dolphins Misc Jungle"
         }
+         {
+          "padLabel": "Youtube Channel",
+          "PadContent": "Check out my Youtube Channel",
+          "link": "https://www.youtube.com/@straywave2527/",
+          "thumbnail": "youtubethumbnail.png",
+          "color": "#00ff66",
+          "sound": "Bringing Me Dolphins Misc Jungle"
+        },
       ]
     },
    
